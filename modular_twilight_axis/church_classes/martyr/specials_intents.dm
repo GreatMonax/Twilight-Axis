@@ -712,21 +712,18 @@
 	second_wave_dam = 0
 	. = ..()
 
-/datum/special_intent/martyr_malum_hammerfall/process_attack()
-	var/obj/item/rogueweapon/W = iparent
-	var/scalemod = max(((howner.STASTR + howner.STACON + howner.STAWIL) / 30), 1)
-
-	first_wave_dam = W.force_dynamic * scalemod * 1.0
-	second_wave_dam = W.force_dynamic * scalemod * 1.35
-
-	. = ..()
-
 /datum/special_intent/martyr_malum_hammerfall/_process_grid(list/turfs, newdelay)
 	current_wave++
 	. = ..()
 
 /datum/special_intent/martyr_malum_hammerfall/on_create()
 	. = ..()
+	var/obj/item/rogueweapon/W = iparent
+	var/scalemod = max(((howner.STASTR + howner.STACON + howner.STAWIL) / 30), 1)
+
+	first_wave_dam = W.force_dynamic * scalemod * 1.0
+	second_wave_dam = W.force_dynamic * scalemod * 1.35
+
 	howner.Immobilize(self_immob_dur)
 	howner.apply_status_effect(/datum/status_effect/debuff/clickcd, self_immob_dur)
 	howner.say(pick(malum_cries))
@@ -772,10 +769,11 @@
 
 				L.adjust_fire_stacks(fire_stacks_second)
 				L.ignite_mob()
+				var/was_standing = L.mobility_flags & MOBILITY_STAND
 				L.Knockdown(1 SECONDS)
 				L.apply_status_effect(/datum/status_effect/debuff/exposed, 3 SECONDS)
 
-				if(L.mobility_flags & MOBILITY_STAND)
+				if(was_standing)
 					apply_generic_weapon_damage(L, second_wave_dam, "fire", BODY_ZONE_CHEST, bclass = BCLASS_BLUNT, no_pen = TRUE)
 
 			for(var/obj/structure/S in T)
@@ -799,6 +797,7 @@
 	if(!origin)
 		return
 
+	affected_turfs[0] = list()
 	for(var/list/l in tile_coordinates)
 		var/dx = l[1]
 		var/dy = l[2]
